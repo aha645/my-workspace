@@ -1,5 +1,6 @@
 # 개발 워크스테이션 구축 미션
 
+
 ## 1. 프로젝트 개요
 
 이 프로젝트는 개발 환경 구축의 기본 도구인 **터미널**, **Docker**, **Git/GitHub**를 직접 사용해보며 재현 가능한 개발 워크스테이션을 구성하는 것을 목표로 한다.
@@ -11,22 +12,363 @@
 - Docker 설치 및 기본 명령어 실습
 - Dockerfile 기반 커스텀 이미지 제작
 - 포트 매핑을 통한 웹 서버 접속 확인
-- 바인드 마운트와 Docker 볼륨을 통한 데이터 관리 검증
+- Docker 볼륨을 통한 데이터 관리 검증
 - Git 설정 및 GitHub 저장소 연동
 
----
 
 ## 2. 실행 환경
 
 | 항목 | 내용 |
 |---|---|
-| OS | 예: macOS / Ubuntu / Windows WSL |
-| 터미널 | 예: zsh / bash / Windows Terminal |
-| Docker 실행 환경 | 예: OrbStack / Docker Desktop / Linux Docker Engine |
-| Docker 버전 | 아래 명령 결과 참고 |
-| Git 버전 | 아래 명령 결과 참고 |
+| OS | macOS |
+| 터미널 | zsh |
+| Docker 실행 환경 | OrbStack |
+| Docker 버전 | 9.4.0, build 9d7ad9f |
+| Git 버전 | 2.53.0 |
 
-### Docker 버전 확인
+
+## 3. 수행 항목 체크리스트
+| 구분 | 항목 | 완료 |
+|---|---|---|
+| 터미널 조작 로그 | 현재 위치 확인 | [ x ] |
+| 터미널 조작 로그 | 목록 확인 및 숨김 파일 확인 | [ x ] |
+| 터미널 조작 로그 | 디렉토리 생성 및 디렉토리로 이동 | [ x ] |
+| 터미널 조작 로그 | 파일 생성, 파일 내용 확인, 파일 이동, 파일 복사, 파일 이름 변경, 파일 삭제  | [ x ] |
+| 권한 실습 및 증거 기록 | 파일 권한 변경 실습 | [ x ] |
+| 권한 실습 및 증거 기록 | 디렉토리 권한 변경 실습 | [ x ] |
+| Docker 설치 및 기본 점검 | Docker 버전 확인 | [ x ] |
+| Docker 설치 및 기본 점검 | Docker 데몬 확인 | [ x ] |
+| Docker 기본 운영 명령 수행 | 이미지 목록 확인 | [ x ] |
+| Docker 기본 운영 명령 수행 | 컨테이너 실행/중지 목록 확인 | [ x ] |
+| Docker 기본 운영 명령 수행 | 로그 확인 | [ x ] |
+| Docker 기본 운영 명령 수행 | 리소스 확인 | [ x ] |
+| Docker 컨테이너 실행 실습 | hello-world 실행 확인 | [ x ] |
+| Docker 컨테이너 실행 실습 | ubuntu 컨테이너 실행 및 내부 진입 후 명령 확인 | [ x ] |
+| Docker 컨테이너 실행 실습 | ubuntu 컨테이너 종료/유지(attach/exec등)의 차이를 확인 | [ x ] |
+| Dockerfile 기반 커스텀 이미지 제작 | 커스텀 이미지 빌드 및 컨테이너 실행 | [ x ] |
+| 포트 매핑 및 접속 증거 | 포트 매핑 접속 확인 | [ x ] |
+| Docker 볼륨 영속성 검증 | Docker볼륨 생성및 컨테이너에 연결 | [ x ] |
+| Docker 볼륨 영속성 검증 | 컨테이너 삭제 전/후로 데이터를 확인하여 데이터 유지됨을 증명 | [ x ] |
+| Git설정 및 Github연동 | Git 사용자 정보/기본 브랜치 설정완료 git config --list결과 기록 | [ x ] |
+| Git설정 및 Github연동 | Github로그인 및 저장소 연동 | [ x ] |
+
+
+## 4. 터미널 조작 로그 
+
+### 4.1 현재 위치 확인
+
+```bash
+pwd
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 my-workspace % pwd
+/Users/thinkover20221658/Documents/my-workspace
+```
+
+---
+
+### 4.2 목록 확인 및 숨김 파일 확인
+#### 목록 확인
+```bash
+ls
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 my-workspace % ls
+PLAN.md		README.md
+```
+
+
+#### 숨김 파일 확인
+
+```bash
+ls -la
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 my-workspace % ls -la
+total 32
+drwxr-xr-x   5 thinkover20221658  thinkover20221658   160 Jul 28 13:01 .
+drwx------+  4 thinkover20221658  thinkover20221658   128 Jul 28 12:33 ..
+drwxr-xr-x  12 thinkover20221658  thinkover20221658   384 Jul 28 12:33 .git
+-rw-r--r--   1 thinkover20221658  thinkover20221658  2462 Jul 28 13:05 PLAN.md
+-rw-r--r--   1 thinkover20221658  thinkover20221658  9076 Jul 28 15:15 README.md
+```
+### 4.3 디렉토리 생성 및 디렉토리로 이동
+#### 디렉토리 생성
+
+```bash
+mkdir test1 test2
+ls -al
+```
+실행 결과:
+```bash
+thinkover20221658@c4r1s6 my-workspace % mkdir test1 test2
+thinkover20221658@c4r1s6 my-workspace % ls -al
+total 32
+drwxr-xr-x   7 thinkover20221658  thinkover20221658   224 Jul 28 15:19 .
+drwx------+  4 thinkover20221658  thinkover20221658   128 Jul 28 12:33 ..
+drwxr-xr-x  12 thinkover20221658  thinkover20221658   384 Jul 28 12:33 .git
+-rw-r--r--   1 thinkover20221658  thinkover20221658  2462 Jul 28 13:05 PLAN.md
+-rw-r--r--   1 thinkover20221658  thinkover20221658  9507 Jul 28 15:18 README.md
+drwxr-xr-x   2 thinkover20221658  thinkover20221658    64 Jul 28 15:19 test1
+drwxr-xr-x   2 thinkover20221658  thinkover20221658    64 Jul 28 15:19 test2
+```
+#### 디렉토리로 이동
+
+```bash
+cd test1
+pwd
+```
+실행 결과:
+```bash
+thinkover20221658@c4r1s6 my-workspace % cd test1 
+thinkover20221658@c4r1s6 test1 % pwd
+/Users/thinkover20221658/Documents/my-workspace/test1
+thinkover20221658@c4r1s6 test1 %
+```
+
+###  4.4 파일 생성, 파일 내용 확인, 파일 이동, 파일 복사, 파일 이름 변경, 파일 삭제
+#### 파일 생성
+
+```bash
+ls -al
+echo "Hello workstation mission" > sample.txt
+ls -la
+```
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test1 % ls -al
+total 0
+drwxr-xr-x  2 thinkover20221658  thinkover20221658   64 Jul 28 15:19 .
+drwxr-xr-x  7 thinkover20221658  thinkover20221658  224 Jul 28 15:19 ..
+thinkover20221658@c4r1s6 test1 % echo "Hello workstation mission" > sample.txt
+thinkover20221658@c4r1s6 test1 % ls -al
+total 8
+drwxr-xr-x  3 thinkover20221658  thinkover20221658   96 Jul 28 15:23 .
+drwxr-xr-x  7 thinkover20221658  thinkover20221658  224 Jul 28 15:19 ..
+-rw-r--r--  1 thinkover20221658  thinkover20221658   26 Jul 28 15:23 sample.txt
+```
+
+### 파일 내용 확인
+
+```bash
+
+cat sample.txt
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test1 % cat sample.txt 
+Hello workstation mission
+```
+
+### 파일 이동
+
+```bash
+mv sample.txt ../test2
+ls 
+ls ../test2
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test1 % mv sample.txt ../test2 
+thinkover20221658@c4r1s6 test1 % ls
+thinkover20221658@c4r1s6 test1 % cd ../test2 
+thinkover20221658@c4r1s6 test2 % ls
+sample.txt
+```
+
+### 파일 복사
+
+```bash
+cp sample.txt sample-copy.txt
+ls -la
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test2 % cp sample.txt sample-copy.txt
+thinkover20221658@c4r1s6 test2 % ls -la
+total 16
+drwxr-xr-x  4 thinkover20221658  thinkover20221658  128 Jul 28 15:30 .
+drwxr-xr-x  7 thinkover20221658  thinkover20221658  224 Jul 28 15:19 ..
+-rw-r--r--  1 thinkover20221658  thinkover20221658   26 Jul 28 15:30 sample-copy.txt
+-rw-r--r--  1 thinkover20221658  thinkover20221658   26 Jul 28 15:23 sample.txt
+```
+
+
+### 파일 이름 변경
+
+```bash
+mv sample-copy.txt renamed-sample.txt
+ls -la
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test2 % mv sample-copy.txt renamed-sample.txt
+thinkover20221658@c4r1s6 test2 % ls -la
+total 16
+drwxr-xr-x  4 thinkover20221658  thinkover20221658  128 Jul 28 15:31 .
+drwxr-xr-x  7 thinkover20221658  thinkover20221658  224 Jul 28 15:19 ..
+-rw-r--r--  1 thinkover20221658  thinkover20221658   26 Jul 28 15:30 renamed-sample.txt
+-rw-r--r--  1 thinkover20221658  thinkover20221658   26 Jul 28 15:23 sample.txt
+```
+
+### 파일 삭제
+
+```bash
+rm renamed-sample.txt
+ls -la
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test2 % rm renamed-sample.txt 
+thinkover20221658@c4r1s6 test2 % ls -la
+total 8
+drwxr-xr-x  3 thinkover20221658  thinkover20221658   96 Jul 28 15:31 .
+drwxr-xr-x  7 thinkover20221658  thinkover20221658  224 Jul 28 15:19 ..
+-rw-r--r--  1 thinkover20221658  thinkover20221658   26 Jul 28 15:23 sample.txt
+```
+
+
+## 5 권한 실습 및 증거 기록
+### 5.1 파일 권한 변경 실습
+변경 전:
+
+```bash
+ls -l sample.txt
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test2 % ls -l sample.txt 
+-rw-r--r--  1 thinkover20221658  thinkover20221658  26 Jul 28 15:23 sample.txt
+```
+
+권한 변경:
+
+```bash
+chmod 755 sample.txt
+```
+
+변경 후:
+
+```bash
+ls -la sample.txt
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test2 % ls -la sample.txt 
+-rwxr-xr-x  1 thinkover20221658  thinkover20221658  26 Jul 28 15:23 sample.txt
+```
+
+### 5.2 디렉토리 권한 변경 실습
+
+```bash
+cd ..
+ls -al
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 test2 % cd ..
+thinkover20221658@c4r1s6 my-workspace % ls -al
+total 40
+drwxr-xr-x   7 thinkover20221658  thinkover20221658    224 Jul 28 15:19 .
+drwx------+  4 thinkover20221658  thinkover20221658    128 Jul 28 12:33 ..
+drwxr-xr-x  12 thinkover20221658  thinkover20221658    384 Jul 28 12:33 .git
+-rw-r--r--   1 thinkover20221658  thinkover20221658   2462 Jul 28 13:05 PLAN.md
+-rw-r--r--   1 thinkover20221658  thinkover20221658  12362 Jul 28 15:36 README.md
+drwxr-xr-x   2 thinkover20221658  thinkover20221658     64 Jul 28 15:26 test1
+drwxr-xr-x   3 thinkover20221658  thinkover20221658     96 Jul 28 15:31 test2
+```
+
+권한 변경:
+
+```bash
+chmod 644 test2
+ls -ld test
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 my-workspace % chmod 644 test2
+thinkover20221658@c4r1s6 my-workspace % ls -ld test2
+drw-r--r--  3 thinkover20221658  thinkover20221658  96 Jul 28 15:31 test2
+```
+
+### 5.3 권한 의미 정리
+![alt text](image/image-1.png)
+![alt text](image/image-2.png)
+- `r`: read, 읽기 권한
+- `w`: write, 쓰기 권한
+- `x`: execute, 실행 권한
+해당 권한이 있을 경우, 각각 r,w,x 로 표시하고, 권한이 없을 경우엔 대시(-)를 표시한다
+
+
+#### 권한 숫자 의미:
+
+| 숫자 | 의미 |
+|---|---|
+| 4 | 읽기 |
+| 2 | 쓰기 |
+| 1 | 실행 |
+
+#### 숫자로 권한 주는 방법:
+| 권한 | 의미 |
+|---|---|
+| 755 | 소유자(u): 읽기/쓰기/실행, 그룹(g): 읽기/실행, 기타(o): 읽기/실행 |
+| 644 | 소유자(u): 읽기/쓰기, 그룹(g): 읽기, 기타(o): 읽기 |
+
+#### 문자 권한 의미:
+| 문자 | 의미 |
+|---|---|
+| u | user(소유자)의 권한 |
+| g | Group의 권한 |
+| o | Other의 권한 |
+| a | 모든 사용자 권한 |
+
+#### 기호 의미:
+| 기호 | 의미 |
+|---|---|
+| + | 해당 권한을 추가 한다 |
+| - | 해당 권한을 제거 한다 |
+| = | 해당 권한을 설정한대로 변경 한다 |
+
+#### 문자로 권한 주는 방법:
+| 권한 | 의미 |
+|---|---|
+| g+w | 그룹(g): 쓰기 권한 추가 |
+| o-x | 기타(o): 실행(x) 권한 제거 |
+| u+rwx | 소유자(u): 읽기/쓰기/실행 권한 추가 |
+| ugo+rw | 소유자(u)/그룹(g)/기타(o): 읽기/쓰기 권한 추가 |
+| u+x,g+rw,o-r | 소유자(u):실행 권한 추가, 그룹(g):읽기/쓰기 권한 추가, 기타(o): 읽기 권한 제거 |
+
+## 6. Docker 설치 및 기본 점검
+
+### 6.1 Docker 버전 확인
 
 ```bash
 docker --version
@@ -35,15 +377,11 @@ docker --version
 실행 결과:
 
 ```bash
-thinkover20221658@c3r3s3 my-workspace % docker --version
-Docker version 28.5.2, build ecc6942
+thinkover20221658@c4r1s6 my-workspace % docker --version
+Docker version 29.4.0, build 9d7ad9f
 ```
 
-### Docker 데몬 동작 확인
-#### 현재 실행 중인 도커 시스템의 전반적인 상태와 상세 정보를 확인하는 명령
-- 컨테이너및이미지상태
-- 시스템하드웨어정보
-- 도커설정및환경정보
+### 6.2 Docker 데몬 확인
 
 ```bash
 docker info
@@ -52,17 +390,17 @@ docker info
 실행 결과:
 
 ```bash
-thinkover20221658@c3r3s3 my-workspace % docker info
+thinkover20221658@c4r1s6 my-workspace % docker info
 Client:
- Version:    28.5.2
+ Version:    29.4.0
  Context:    orbstack
  Debug Mode: false
  Plugins:
   buildx: Docker Buildx (Docker Inc.)
-    Version:  v0.29.1
+    Version:  v0.33.0
     Path:     /Users/thinkover20221658/.docker/cli-plugins/docker-buildx
   compose: Docker Compose (Docker Inc.)
-    Version:  v2.40.3
+    Version:  v5.1.2
     Path:     /Users/thinkover20221658/.docker/cli-plugins/docker-compose
 
 Server:
@@ -71,13 +409,9 @@ Server:
   Paused: 0
   Stopped: 0
  Images: 0
- Server Version: 28.5.2
- Storage Driver: overlay2
-  Backing Filesystem: btrfs
-  Supports d_type: true
-  Using metacopy: false
-  Native Overlay Diff: true
-  userxattr: false
+ Server Version: 29.4.0
+ Storage Driver: overlayfs
+  driver-type: io.containerd.snapshotter.v1
  Logging Driver: json-file
  Cgroup Driver: cgroupfs
  Cgroup Version: 2
@@ -89,24 +423,24 @@ Server:
   /etc/cdi
   /var/run/cdi
  Swarm: inactive
- Runtimes: io.containerd.runc.v2 runc
+ Runtimes: runc io.containerd.runc.v2
  Default Runtime: runc
  Init Binary: docker-init
- containerd version: 1c4457e00facac03ce1d75f7b6777a7a851e5c41
- runc version: d842d7719497cc3b774fd71620278ac9e17710e0
+ containerd version: 77c84241c7cbdd9b4eca2591793e3d4f4317c590
+ runc version: c241c0bb5e60a8e8c1b2e53d4eca8d0068d8d57e
  init version: de40ad0
  Security Options:
   seccomp
    Profile: builtin
   cgroupns
- Kernel Version: 6.17.8-orbstack-00308-g8f9c941121b1
+ Kernel Version: 6.19.13-orbstack-gbd1dc07b8cf4
  Operating System: OrbStack
  OSType: linux
  Architecture: x86_64
  CPUs: 6
  Total Memory: 15.67GiB
  Name: orbstack
- ID: d1fba65d-66ee-41f0-bd02-8802144915dd
+ ID: 63ba9e77-9dd3-4cd3-8726-cf0aa0b26a4d
  Docker Root Dir: /var/lib/docker
  Debug Mode: false
  Experimental: false
@@ -147,402 +481,13 @@ Server:
    Base: 192.168.242.0/24, Size: 24
    Base: 192.168.247.0/24, Size: 24
    Base: fd07:b51a:cc66:d000::/56, Size: 64
+ Firewall Backend: iptables
 
 WARNING: DOCKER_INSECURE_NO_IPTABLES_RAW is set
 ```
 
-### Git 버전 확인
-
-```bash
-git --version
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-## 3. 전체 진행 계획
-
-### 1단계. GitHub 저장소 생성
-
-- GitHub에서 새 Repository 생성
-- 로컬 프로젝트 폴더 생성
-- README.md, Dockerfile, app 디렉토리 구성
-- GitHub 원격 저장소와 연결
-
-### 2단계. 터미널 기본 명령어 실습
-
-다음 작업을 터미널에서 수행하고 결과를 기록한다.
-
-- 현재 위치 확인
-- 파일 목록 확인
-- 숨김 파일 확인
-- 디렉토리 이동
-- 파일/디렉토리 생성
-- 복사
-- 이동 또는 이름 변경
-- 삭제
-- 파일 내용 확인
-- 빈 파일 생성
-
-### 3단계. 파일 권한 실습
-
-파일 1개와 디렉토리 1개에 대해 권한을 확인하고 변경한다.
-
-- `ls -l`로 권한 확인
-- `chmod`로 권한 변경
-- 변경 전/후 비교
-- `755`, `644` 권한의 의미 정리
-
-### 4단계. Docker 설치 및 기본 점검
-
-- `docker --version`
-- `docker info`
-- `docker images`
-- `docker ps`
-- `docker ps -a`
-
-서울캠퍼스 환경에서는 Docker Desktop 대신 **OrbStack**을 실행한 뒤 동일하게 `docker` 명령어를 사용한다.
-
-### 5단계. Docker 기본 컨테이너 실습
-
-- `hello-world` 실행
-- `ubuntu` 컨테이너 실행
-- 컨테이너 내부 진입
-- `ls`, `echo` 명령 실행
-- 컨테이너 종료/유지 차이 관찰
-
-### 6단계. Dockerfile 기반 웹 서버 이미지 제작
-
-- NGINX 베이스 이미지 사용
-- 정적 HTML 파일 추가
-- Dockerfile 작성
-- 이미지 빌드
-- 컨테이너 실행
-
-### 7단계. 포트 매핑 확인
-
-- `-p <host_port>:<container_port>` 옵션 사용
-- 브라우저 또는 `curl`로 접속 확인
-- 접속 성공 화면을 스크린샷으로 저장
-
-### 8단계. 바인드 마운트 검증
-
-- 호스트의 `app/` 디렉토리를 컨테이너 내부와 연결
-- 호스트 파일 수정
-- 컨테이너 재빌드 없이 변경 사항 반영 확인
-
-### 9단계. Docker 볼륨 영속성 검증
-
-- Docker 볼륨 생성
-- 컨테이너에 볼륨 연결
-- 컨테이너 내부에서 파일 생성
-- 컨테이너 삭제 후 새 컨테이너에서 데이터 유지 확인
-
-### 10단계. Git/GitHub 연동
-
-- Git 사용자 정보 설정
-- 기본 브랜치 설정
-- GitHub 저장소 연결
-- VSCode에서 GitHub 로그인 및 연동 확인
-- 민감정보 노출 여부 확인
-
----
-
-## 4. 프로젝트 구조
-
-```bash
-.
-├── README.md
-├── Dockerfile
-├── app
-│   └── index.html
-├── logs
-│   └── terminal-log.md
-└── screenshots
-    ├── docker-web.png
-    ├── bind-mount-before.png
-    ├── bind-mount-after.png
-    └── github-vscode-link.png
-```
-
----
-
-## 5. 수행 항목 체크리스트
-
-| 구분 | 항목 | 완료 |
-|---|---|---|
-| 터미널 | 현재 위치 확인 | [ ] |
-| 터미널 | 목록 확인 및 숨김 파일 확인 | [ ] |
-| 터미널 | 이동, 생성, 복사, 이름 변경, 삭제 | [ ] |
-| 터미널 | 파일 내용 확인, 빈 파일 생성 | [ ] |
-| 권한 | 파일 권한 변경 실습 | [ ] |
-| 권한 | 디렉토리 권한 변경 실습 | [ ] |
-| Docker | Docker 버전 확인 | [ ] |
-| Docker | Docker 데몬 확인 | [ ] |
-| Docker | 이미지 목록 확인 | [ ] |
-| Docker | 컨테이너 실행/중지/목록 확인 | [ ] |
-| Docker | 로그 확인 | [ ] |
-| Docker | 리소스 확인 | [ ] |
-| Dockerfile | 커스텀 이미지 빌드 | [ ] |
-| 포트 | 포트 매핑 접속 확인 | [ ] |
-| 마운트 | 바인드 마운트 변경 반영 확인 | [ ] |
-| 볼륨 | Docker 볼륨 영속성 확인 | [ ] |
-| Git | Git 사용자 정보 설정 | [ ] |
-| GitHub | GitHub 저장소 연동 | [ ] |
-| 보안 | 민감정보 제거 확인 | [ ] |
-
----
-
-## 6. 터미널 조작 로그
-
-### 현재 위치 확인
-
-```bash
-pwd
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 목록 확인
-
-```bash
-ls
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 숨김 파일 포함 목록 확인
-
-```bash
-ls -la
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 디렉토리 생성 및 이동
-
-```bash
-mkdir workstation-mission
-cd workstation-mission
-pwd
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 파일 생성
-
-```bash
-touch sample.txt
-ls -la
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 파일 내용 작성 및 확인
-
-```bash
-echo "Hello workstation mission" > sample.txt
-cat sample.txt
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 파일 복사
-
-```bash
-cp sample.txt sample-copy.txt
-ls -la
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 파일 이동 및 이름 변경
-
-```bash
-mv sample-copy.txt renamed-sample.txt
-ls -la
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 파일 삭제
-
-```bash
-rm renamed-sample.txt
-ls -la
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-## 7. 권한 실습
-
-### 파일 권한 변경
-
-변경 전:
-
-```bash
-ls -l sample.txt
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
-권한 변경:
-
-```bash
-chmod 644 sample.txt
-```
-
-변경 후:
-
-```bash
-ls -l sample.txt
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
-### 디렉토리 권한 변경
-
-```bash
-mkdir permission-test
-ls -ld permission-test
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
-권한 변경:
-
-```bash
-chmod 755 permission-test
-ls -ld permission-test
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
-### 권한 의미 정리
-
-- `r`: read, 읽기 권한
-- `w`: write, 쓰기 권한
-- `x`: execute, 실행 권한
-
-권한 숫자 의미:
-
-| 숫자 | 의미 |
-|---|---|
-| 4 | 읽기 |
-| 2 | 쓰기 |
-| 1 | 실행 |
-
-예시:
-
-| 권한 | 의미 |
-|---|---|
-| 755 | 소유자: 읽기/쓰기/실행, 그룹: 읽기/실행, 기타: 읽기/실행 |
-| 644 | 소유자: 읽기/쓰기, 그룹: 읽기, 기타: 읽기 |
-
----
-
-## 8. Docker 설치 및 기본 점검
-
-### Docker 버전
-
-```bash
-docker --version
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
-### Docker 정보 확인
-
-```bash
-docker info
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
-### 이미지 목록 확인
+## 7. Docker 기본 운영 명령 수행
+### 7.1 이미지 목록 확인
 
 ```bash
 docker images
@@ -551,14 +496,89 @@ docker images
 실행 결과:
 
 ```bash
-# TODO: 실제 출력 붙여넣기
+thinkover20221658@c4r1s6 my-workspace % docker images
+                                                                                  
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello-world:latest   c3cbe1cc1aa5       21.8kB         9.49kB    U   
+```
+### 7.2 컨테이너 실행/중지 목록 확인
+
+```bash
+docker ps
+docker ps -a
 ```
 
----
+실행 결과:
 
-## 9. Docker 기본 운영 명령
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker ps    
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+thinkover20221658@c4r1s6 my-workspace % docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+thinkover20221658@c4r1s6 my-workspace % docker ps -a
+CONTAINER ID   IMAGE         COMMAND    CREATED         STATUS                     PORTS     NAMES
+99e86289b961   hello-world   "/hello"   5 minutes ago   Exited (0) 5 minutes ago             focused_hodgkin
+```
+### 7.3 로그 확인
 
-### hello-world 실행
+```bash
+docker logs 
+```
+
+실행 결과:
+
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker logs
+docker: 'docker logs' requires 1 argument
+
+Usage:  docker logs [OPTIONS] CONTAINER
+
+Run 'docker logs --help' for more information
+thinkover20221658@c4r1s6 my-workspace % docker logs --help
+Usage:  docker logs [OPTIONS] CONTAINER
+
+Fetch the logs of a container
+
+Aliases:
+  docker container logs, docker logs
+
+Options:
+      --details        Show extra details provided to logs
+  -f, --follow         Follow log output
+      --since string   Show logs since timestamp (e.g. "2013-01-02T13:23:37Z") or relative (e.g. "42m" for 42 minutes)
+  -n, --tail string    Number of lines to show from the end of the logs (default "all")
+  -t, --timestamps     Show timestamps
+      --until string   Show logs before a timestamp (e.g. "2013-01-02T13:23:37Z") or relative (e.g. "42m" for 42 minutes)
+```
+그냥 docker logs 만 수행하면 위와 같이 에러가 난다 결국  docker logs 컨테이너 가 지정되어야 하는데 현시점 실행되고 있는 컨테이너가 없으므로 계속해서 실행하는 이미지를 받아서 테스트 해야한다. 참고로 hello-world는 메세지만 뿌리고 종료하기때문에 테스트가 안된다.
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker logs ubuntu-test
+root@e05537d3889a:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+root@e05537d3889a:/# echo "Hello from Ubuntu container"
+Hello from Ubuntu container
+root@e05537d3889a:/# exit
+exit
+root@e05537d3889a:/# history
+    1  ls
+    2  echo "Hello from Ubuntu container"
+```
+### 7.4 리소스 확인
+
+```bash
+docker stats
+```
+
+실행 결과:
+
+```bash
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT    MEM %     NET I/O         BLOCK I/O     PIDS
+e05537d3889a   ubuntu-test   0.00%     1012KiB / 15.67GiB   0.01%     1.13kB / 126B   22.3MB / 0B   1
+```
+
+## 8. Docker 컨테이너 실행 실습
+
+### 8.1 hello-world 실행 확인
 
 ```bash
 docker run hello-world
@@ -567,12 +587,48 @@ docker run hello-world
 실행 결과:
 
 ```bash
-# TODO: 실제 출력 붙여넣기
+thinkover20221658@c4r1s6 my-workspace % docker run hello-world
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pull complete 
+d5e71e642bf5: Download complete 
+Digest: sha256:c3cbe1cc1aa588a64951ac6286e0df7b27fe2e6324b1001c619bb358770c0178
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
 ```
 
 ---
 
-### Ubuntu 컨테이너 실행 및 내부 진입
+### 8.2 ubuntu 컨테이너 실행 및 내부 진입 후 명령 확인
+1.옵션설명(-it,--name)
+ -i(interactive):사용자의 키보드 입력을 컨테이너 내부로전달한다.
+ -t(tty):컨테이너에 가상터미널(TTY)를 할당하는내용.
+ --name ubuntu-test :  컨테이너 이름을 ubuntu-test 라고 붙여준다.
+2.이미지이름(ubuntu)
+ 이미지 이름으로 Docker Hub라는 저장소에서 최신버전 우분투 이미지를 다운로드해옵니다. 내 컴퓨터에 ubuntu이미지가 없다면.
+3.실행명령어(bash)
+ 컨테이너가 생성된 직후 컨테이너 안에서 실행할 프로그램
 
 ```bash
 docker run -it --name ubuntu-test ubuntu bash
@@ -583,104 +639,116 @@ docker run -it --name ubuntu-test ubuntu bash
 ```bash
 ls
 echo "Hello from Ubuntu container"
-exit
 ```
 
 실행 결과:
 
 ```bash
-# TODO: 실제 출력 붙여넣기
+thinkover20221658@c4r1s6 my-workspace % docker run -it --name ubuntu-test ubuntu bash
+Unable to find image 'ubuntu:latest' locally
+latest: Pulling from library/ubuntu
+ed819469700f: Pull complete 
+a3679419df18: Pull complete 
+e16351a257e4: Download complete 
+Digest: sha256:3131b4cc82a783df6c9df078f86e01819a13594b865c2cad47bd1bca2b7063bb
+Status: Downloaded newer image for ubuntu:latest
+root@e05537d3889a:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+root@e05537d3889a:/# echo "Hello from Ubuntu container"
+Hello from Ubuntu container
 ```
 
----
+### 8.3 ubuntu 컨테이너 종료/유지(attach/exec등)의 차이를 확인
 
-### 컨테이너 목록 확인
-
-실행 중인 컨테이너 확인:
-
+#### 컨테이너 종료 후 attach/exec
+##### 컨테이너를 다시 실행하라는 에러가 발생함(이렇게 실행시켜주어야 함 docker start -ai ubuntu-test )
 ```bash
-docker ps
+thinkover20221658@c4r1s6 my-workspace % docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+thinkover20221658@c4r1s6 my-workspace % docker ps -a
+CONTAINER ID   IMAGE         COMMAND    CREATED          STATUS                      PORTS     NAMES
+e05537d3889a   ubuntu        "bash"     25 minutes ago   Exited (0) 13 seconds ago             ubuntu-test
+99e86289b961   hello-world   "/hello"   50 minutes ago   Exited (0) 49 minutes ago             focused_hodgkin
 ```
-
-실행 결과:
-
 ```bash
-# TODO: 실제 출력 붙여넣기
+thinkover20221658@c4r1s6 my-workspace % docker attach ubuntu-test     
+cannot attach to a stopped container, start it first
 ```
-
-전체 컨테이너 확인:
-
 ```bash
-docker ps -a
+thinkover20221658@c4r1s6 my-workspace % docker exec -it ubuntu-test bash
+Error response from daemon: container e05537d3889a4321af545dae249a7358f6f4ea13f57cccb38b1980df5ff3a4cf is not running
 ```
 
-실행 결과:
+#### 컨테이너 유지 상태에서 attach/exec
+##### attach와 exec 차이 정리
 
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 로그 확인
-
-```bash
-docker logs ubuntu-test
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### 리소스 확인
-
-```bash
-docker stats --no-stream
-```
-
-실행 결과:
-
-```bash
-# TODO: 실제 출력 붙여넣기
-```
-
----
-
-### attach와 exec 차이 정리
-
-- `docker attach`: 실행 중인 컨테이너의 메인 프로세스에 직접 연결한다.
-- `docker exec`: 실행 중인 컨테이너 안에서 새로운 명령을 실행한다.
+- `docker attach`: 원래 실행 중인 컨테이너의 메인 프로세스에 직접 연결한다.
+                  (새로운터미널에서 키를 입력하면 기존 터미널도 동일한 내용이 동시에 입력되고 새로운 터미널에서 exit하면 기존 터미널도 종료됨)
+- `docker exec`: 실행 중인 컨테이너 안에서 새로운 프로세스를 실행해서 접속한다.
+                  (새로운터미널에서 키를 입력하면 기존 터미널에 영향을 미치지 않음, exit해도 컨테이너 계속돌아감, 이전 터미널 살아있음)
 - 일반적으로 컨테이너 내부에서 추가 명령을 실행할 때는 `exec`가 더 안전하고 자주 사용된다.
 
 예시:
-
 ```bash
-docker exec -it <container_name> bash
+thinkover20221658@c4r1s6 my-workspace % docker attach ubuntu-test
+root@e05537d3889a:/# history
+    1  ls
+    2  echo "Hello from Ubuntu container"
+```
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker exec -it ubuntu-test bash 
+root@e05537d3889a:/# history
+    1  ls
+    2  echo "Hello from Ubuntu container"
 ```
 
----
-
-## 10. Dockerfile 기반 커스텀 웹 서버
-
-### 선택한 베이스 이미지
+## 9. Dockerfile 기반 커스텀 이미지 제작
+### 9.1 커스텀 이미지 빌드
+#### 선택한 베이스 이미지
 
 이번 실습에서는 `nginx:alpine` 이미지를 베이스 이미지로 사용한다.
 
 선택 이유:
-
 - 가볍고 빠른 웹 서버 이미지
 - 정적 HTML 파일을 쉽게 제공할 수 있음
 - 포트 매핑 실습에 적합함
+#### Dockerfile 만들기
+- FROM,EXPOSE,HEALTHCHECK,CMD 와 같은 키워드는 Dockerfile reference
+https://docs.docker.com/reference/dockerfile/ 에 정의되어있습니다.
+- 주석은 # 로 표시하는데 예를들어 명령뒤에 주석을 하는경우( FROM nginx:alpine #여기는주석으로인정안함 ) 주석으로 인식하지 않는 문제가 생깁니다. 그러므로 주석은 단독으로 사용해야합니다.
+- 
 
----
+```
+# nginx:alpine 이미지를 기반으로 구성 한다는 의미
+FROM nginx:alpine
 
-## 11. 웹 서버 소스코드
+# app폴더의 내용을 /usr/share/nginx/html/ 폴더에 복사하라
+COPY app/ /usr/share/nginx/html/
 
-### app/index.html
+# 이미지 메타데이터에 기록되며 실행될 컨테이너는 내부적으로 80포트를 사용한다는 메타데이터 입니다
+EXPOSE 80
+
+# HEALTHCHECK [옵션] CMD 검사할명령어 -> 컨테이너가 정상상태인지 Docker가 주기적으로 검사하도록 설정한다.
+# HEALTHCHECK
+#  옵션:
+#    --interval=30s
+#    --timeout=3s
+#  상태 검사 명령:
+#    wget -qO- http://localhost/ || exit 1
+# 30초마다 http://localhost/ 로 접속해보는데 3초 안에 응답하지 않거나 wget이 실패하면 HEALTHCHECK 실패로 판단한다
+
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost/ || exit 1
+
+# wget: 웹 서버에 접속하여 콘텐츠를 가져오는 도구입니다.
+# -q (quiet): 실행 과정을 화면에 출력하지 않도록 조용히 실행합니다.
+# O- (output to stdout): 가져온 데이터를 파일로 저장하지 않고 표준 출력으로 보냅니다.
+# http://localhost/: 자기 자신(컨테이너 내부)의 웹 서버 주소로 접속을 시도합니다.
+# || exit 1: 앞의 wget 명령이 실패하면(서버가 응답하지 않으면) 강제로 에러 코드(1)를 반환하며 종료합니다.
+# A || B -> A가 실패하면 B를 실행하라
+# A && B -> A가 성공하면 B를 실행하라
+```
+#### 웹 서버 소스코드
+##### app/index.html
 
 ```html
 <!DOCTYPE html>
@@ -696,20 +764,7 @@ docker exec -it <container_name> bash
 </html>
 ```
 
----
 
-## 12. Dockerfile
-
-```Dockerfile
-FROM nginx:alpine
-
-COPY app/ /usr/share/nginx/html/
-
-EXPOSE 80
-
-HEALTHCHECK --interval=30s --timeout=3s \
-  CMD wget -qO- http://localhost/ || exit 1
-```
 
 ### 커스텀 포인트
 
@@ -720,12 +775,16 @@ HEALTHCHECK --interval=30s --timeout=3s \
 | `EXPOSE 80` | 컨테이너가 80번 포트를 사용함을 명시 |
 | `HEALTHCHECK` | 컨테이너 내부 웹 서버 상태 확인 |
 
----
 
-## 13. 이미지 빌드 및 컨테이너 실행
-
+### 9.2 컨테이너 실행
 ### 이미지 빌드
-
+docker build : Docker이미지를 빌드하는 명령
+-t 이미지이름:태그 이미지이름:workstation-web, 태그:1.0 태그를 생략하면 기본적으로 latest가 붙어요
+. 은 빌드 컨텍스트 경로입니다. 현재디렉토리에있는 Dockerfile을 사용하고 현재디렉토리에있는 파일들을 빌드에 사용하라. 그러므로 현재 디렉토리 구조는 아래와 같아요
+my-workspace/
+├── Dockerfile
+└── app/
+    └── index.html
 ```bash
 docker build -t workstation-web:1.0 .
 ```
@@ -733,12 +792,95 @@ docker build -t workstation-web:1.0 .
 실행 결과:
 
 ```bash
-# TODO: 실제 출력 붙여넣기
+thinkover20221658@c4r1s6 my-workspace % docker build -t workstation-web:1.0 .
+[+] Building 7.9s (7/7) FINISHED                                                                                                            docker:orbstack
+ => [internal] load build definition from Dockerfile                                                                                                   0.2s
+ => => transferring dockerfile: 185B                                                                                                                   0.0s
+ => [internal] load metadata for docker.io/library/nginx:alpine                                                                                        2.6s
+ => [internal] load .dockerignore                                                                                                                      0.2s
+ => => transferring context: 2B                                                                                                                        0.0s
+ => [internal] load build context                                                                                                                      0.3s
+ => => transferring context: 301B                                                                                                                      0.0s
+ => [1/2] FROM docker.io/library/nginx:alpine@sha256:4a73073bd557c65b759505da037898b61f1be6cbcc3c2c3aeac22d2a470c1752                                  3.2s
+ => => resolve docker.io/library/nginx:alpine@sha256:4a73073bd557c65b759505da037898b61f1be6cbcc3c2c3aeac22d2a470c1752                                  0.2s
+ => => sha256:46519e7231d2eb5604df229beb44d59719a489eaa7aca52982535a010b07a9ed 20.31MB / 20.31MB                                                       0.5s
+ => => sha256:390dc935348d8070e695fbaae2a4bb114fb9e69c59f628e7576036ee9d5244c9 1.40kB / 1.40kB                                                         0.4s
+ => => sha256:d0008c891db48b5f526d914bce9e8d889fe1a9d1f08291ae03fe97f871726f38 1.21kB / 1.21kB                                                         0.6s
+ => => sha256:46f977ee452f4399c208714afa034868d6056864f8a0cf3c643ab143dd802c80 404B / 404B                                                             0.6s
+ => => sha256:62bec68d7c31c4c8a19d812d84da5f7748e54690c037979945b6c5b6c924b142 957B / 957B                                                             0.2s
+ => => sha256:1223f016b4e4a2c21f7c49d4837fbfd47a9da6436b511690ca1e582fc2810d59 627B / 627B                                                             0.3s
+ => => sha256:3cd534fe98c64d68a1f4f1c83abb8d5cba7ecfd7be88e592389929d12e6253da 1.89MB / 1.89MB                                                         0.3s
+ => => sha256:55afa1ecc21d2bb5e5045f32dafee56272ffd89860bac26f6c32123439af26a4 3.85MB / 3.85MB                                                         0.3s
+ => => extracting sha256:55afa1ecc21d2bb5e5045f32dafee56272ffd89860bac26f6c32123439af26a4                                                              0.2s
+ => => extracting sha256:3cd534fe98c64d68a1f4f1c83abb8d5cba7ecfd7be88e592389929d12e6253da                                                              0.1s
+ => => extracting sha256:1223f016b4e4a2c21f7c49d4837fbfd47a9da6436b511690ca1e582fc2810d59                                                              0.1s
+ => => extracting sha256:62bec68d7c31c4c8a19d812d84da5f7748e54690c037979945b6c5b6c924b142                                                              0.1s
+ => => extracting sha256:46f977ee452f4399c208714afa034868d6056864f8a0cf3c643ab143dd802c80                                                              0.1s
+ => => extracting sha256:d0008c891db48b5f526d914bce9e8d889fe1a9d1f08291ae03fe97f871726f38                                                              0.1s
+ => => extracting sha256:390dc935348d8070e695fbaae2a4bb114fb9e69c59f628e7576036ee9d5244c9                                                              0.1s
+ => => extracting sha256:46519e7231d2eb5604df229beb44d59719a489eaa7aca52982535a010b07a9ed                                                              0.4s
+ => [2/2] COPY app/ /usr/share/nginx/html/                                                                                                             0.2s
+ => exporting to image                                                                                                                                 0.9s
+ => => exporting layers                                                                                                                                0.4s
+ => => exporting manifest sha256:c2da67acfd946aabb0de413d27b50807f8188022aaa458ef37fec99e0161265a                                                      0.0s
+ => => exporting config sha256:e772a87d4aec531e56fc07671113ec349a8a28edf1afe42918e0ca077cf25082                                                        0.1s
+ => => exporting attestation manifest sha256:51c27040f2ce8cd22e9b2b77bcde8aa4d310efffb19ea4f8dd4f2bc4a43a2b50                                          0.1s
+ => => exporting manifest list sha256:27b49d0cc51252d7253dd23c4d333cbac0fdeea8cb15e6e826508be439916b67                                                 0.0s
+ => => naming to docker.io/library/workstation-web:1.0                                                                                                 0.0s
+ => => unpacking to docker.io/library/workstation-web:1.0
+```
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker images
+IMAGE                 ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello-world:latest    c3cbe1cc1aa5       21.8kB         9.49kB    U   
+ubuntu:latest         3131b4cc82a7        159MB         45.3MB    U   
+workstation-web:1.0   27b49d0cc512       93.9MB         26.1MB   
 ```
 
----
 
 ### 컨테이너 실행
-
+-d container를 백그라운드에서 실행시키는 옵션(-d: detached mode)
+EXPOSE 80 만으로 브라우저에서 바로접속할수없습니다 실행할때 -p 옵션으로 연결해야합니다.
+-p 8080:80 --> (host)내컴퓨터의 8080포트 를 컨테이너의 80포트로 연결하라는 의미입니다
 ```bash
-docker run -d --
+docker run -d --name ws-web -p 8080:80 workstation-web:1.0
+```
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker run -d --name ws-web -p 8080:80 workstation-web:1.0
+10825ae93b15bc1cd48ffb253df74777fa0768ae829ddc76ea2a57e7255838ea
+thinkover20221658@c4r1s6 my-workspace % docker ps
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS                            PORTS                                     NAMES
+10825ae93b15   workstation-web:1.0   "/docker-entrypoint.…"   9 seconds ago   Up 8 seconds (health: starting)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   ws-web
+```
+
+## 10. 포트 매핑 및 접속 증거
+### 포트 매핑 접속 확인
+80 포트로 접근하면 서버접속에 실패한다.
+```bash
+thinkover20221658@c4r1s6 my-workspace % curl http://localhost:80
+curl: (7) Failed to connect to localhost port 80 after 0 ms: Couldn't connect to server
+```
+8080 포트로 접근해야지 정상적인 웹페이지가 나타난다
+```bash
+thinkover20221658@c4r1s6 my-workspace % curl http://localhost:8080
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Docker Workstation Mission</title>
+</head>
+<body>
+  <h1>Hello Docker!</h1>
+  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>
+</body>
+</html>
+```
+
+## 11. Docker 볼륨 영속성 검증
+### 11.1 Docker 볼륨 생성 및 컨테이너에 연결
+### 11.2 컨테이너 삭제 전/후로 데이터를 확인하여 데이터 유지됨을 증명
+
+
+## 12. Git설정 및 Github연동
+### 12.1 Git 사용자 정보/기본 브랜치 설정완료 git config --list결과 기록
+### 12.2 Github로그인 및 저장소 연동
