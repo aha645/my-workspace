@@ -878,8 +878,353 @@ thinkover20221658@c4r1s6 my-workspace % curl http://localhost:8080
 
 ## 11. Docker 볼륨 영속성 검증
 ### 11.1 Docker 볼륨 생성 및 컨테이너에 연결
-### 11.2 컨테이너 삭제 전/후로 데이터를 확인하여 데이터 유지됨을 증명
+#### 볼륨 생성 및 확인
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker volume create ws-web-volume
+ws-web-volume
+thinkover20221658@c4r1s6 my-workspace % docker volume ls
+DRIVER    VOLUME NAME
+local     ws-web-volume
+```
+#### 현재실행중인 컨테이너 중지
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker stop ws-web
+ws-web
+thinkover20221658@c4r1s6 my-workspace % docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+```
+#### 기존 컨테이너 삭제
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker ps -a
+CONTAINER ID   IMAGE                 COMMAND                  CREATED          STATUS                          PORTS     NAMES
+10825ae93b15   workstation-web:1.0   "/docker-entrypoint.…"   25 minutes ago   Exited (0) About a minute ago             ws-web
+e05537d3889a   ubuntu                "bash"                   2 hours ago      Exited (0) 2 hours ago                    ubuntu-test
+99e86289b961   hello-world           "/hello"                 3 hours ago      Exited (0) 3 hours ago                    focused_hodgkin
+thinkover20221658@c4r1s6 my-workspace % docker rm ws-web
+ws-web
+thinkover20221658@c4r1s6 my-workspace % docker ps -a
+CONTAINER ID   IMAGE         COMMAND    CREATED       STATUS                   PORTS     NAMES
+e05537d3889a   ubuntu        "bash"     2 hours ago   Exited (0) 2 hours ago             ubuntu-test
+99e86289b961   hello-world   "/hello"   3 hours ago   Exited (0) 3 hours ago             focused_hodgkin
+```
+#### 볼륨을 연결해서 다시실행
+nginx의 기본 웹 루트 경로는 보통 /usr/share/nginx/html 입니다.
+-v 볼륨이름:컨테이너안의경로
+ws-web-volume 이라는 Docker 볼륨을 컨테이너 내부의 /usr/share/nginx/html 경로에 연결한다
+```bash
+docker run -d --name ws-web -p 8080:80 -v ws-web-volume:/usr/share/nginx/html workstation-web:1.0
+```
+#### 볼륨상세확인
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker volume inspect ws-web-volume
+[
+    {
+        "CreatedAt": "2026-07-28T19:46:21+09:00",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/ws-web-volume/_data",
+        "Name": "ws-web-volume",
+        "Options": null,
+        "Scope": "local"
+    }
+]
 
+```
+#### 컨테이너에 볼륨이 연결되었는지 확인
+```bash
+thinkover20221658@c4r1s6 my-workspace % docker inspect ws-web
+[
+    {
+        "Id": "a6851a22d1b22b80d3f47256efb272fdc92b29b245142861909fce82d824cd37",
+        "Created": "2026-07-28T10:54:00.07570133Z",
+        "Path": "/docker-entrypoint.sh",
+        "Args": [
+            "nginx",
+            "-g",
+            "daemon off;"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1681,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-07-28T10:54:00.306561282Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-07-28T19:57:00.798736896+09:00",
+                        "End": "2026-07-28T19:57:00.868297495+09:00",
+                        "ExitCode": 0,
+                        "Output": "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Docker Workstation Mission</title>\n</head>\n<body>\n  <h1>Hello Docker!</h1>\n  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>\n</body>\n</html>\n"
+                    },
+                    {
+                        "Start": "2026-07-28T19:57:30.871385972+09:00",
+                        "End": "2026-07-28T19:57:30.903013987+09:00",
+                        "ExitCode": 0,
+                        "Output": "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Docker Workstation Mission</title>\n</head>\n<body>\n  <h1>Hello Docker!</h1>\n  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>\n</body>\n</html>\n"
+                    },
+                    {
+                        "Start": "2026-07-28T19:58:00.90492699+09:00",
+                        "End": "2026-07-28T19:58:00.958463383+09:00",
+                        "ExitCode": 0,
+                        "Output": "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Docker Workstation Mission</title>\n</head>\n<body>\n  <h1>Hello Docker!</h1>\n  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>\n</body>\n</html>\n"
+                    },
+                    {
+                        "Start": "2026-07-28T19:58:30.960412132+09:00",
+                        "End": "2026-07-28T19:58:31.037701058+09:00",
+                        "ExitCode": 0,
+                        "Output": "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Docker Workstation Mission</title>\n</head>\n<body>\n  <h1>Hello Docker!</h1>\n  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>\n</body>\n</html>\n"
+                    },
+                    {
+                        "Start": "2026-07-28T19:59:01.040193517+09:00",
+                        "End": "2026-07-28T19:59:01.072761193+09:00",
+                        "ExitCode": 0,
+                        "Output": "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Docker Workstation Mission</title>\n</head>\n<body>\n  <h1>Hello Docker!</h1>\n  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>\n</body>\n</html>\n"
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:27b49d0cc51252d7253dd23c4d333cbac0fdeea8cb15e6e826508be439916b67",
+        "ResolvConfPath": "/var/lib/docker/containers/a6851a22d1b22b80d3f47256efb272fdc92b29b245142861909fce82d824cd37/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/a6851a22d1b22b80d3f47256efb272fdc92b29b245142861909fce82d824cd37/hostname",
+        "HostsPath": "/var/lib/docker/containers/a6851a22d1b22b80d3f47256efb272fdc92b29b245142861909fce82d824cd37/hosts",
+        "LogPath": "/var/lib/docker/containers/a6851a22d1b22b80d3f47256efb272fdc92b29b245142861909fce82d824cd37/a6851a22d1b22b80d3f47256efb272fdc92b29b245142861909fce82d824cd37-json.log",
+        "Name": "/ws-web",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "ws-web-volume:/usr/share/nginx/html"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {
+                    "max-file": "5",
+                    "max-size": "20m"
+                }
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "80/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "8080"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                32,
+                186
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 8414822400,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "ws-web-volume",
+                "Source": "/var/lib/docker/volumes/ws-web-volume/_data",
+                "Destination": "/usr/share/nginx/html",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "a6851a22d1b2",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "80/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "NGINX_VERSION=1.31.3",
+                "PKG_RELEASE=1",
+                "DYNPKG_RELEASE=1",
+                "NJS_VERSION=1.0.0",
+                "NJS_RELEASE=1",
+                "ACME_VERSION=0.4.1"
+            ],
+            "Cmd": [
+                "nginx",
+                "-g",
+                "daemon off;"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "wget -qO- http://localhost/ || exit 1"
+                ],
+                "Interval": 30000000000,
+                "Timeout": 3000000000
+            },
+            "Image": "workstation-web:1.0",
+            "Volumes": null,
+            "WorkingDir": "/",
+            "Entrypoint": [
+                "/docker-entrypoint.sh"
+            ],
+            "Labels": {
+                "maintainer": "NGINX Docker Maintainers <docker-maint@nginx.com>"
+            },
+            "StopSignal": "SIGQUIT"
+        },
+        "NetworkSettings": {
+            "SandboxID": "05b8d66354f3eb573963677efda3b67fb87ad320329f902ec78580f4acc74a6d",
+            "SandboxKey": "/var/run/docker/netns/05b8d66354f3",
+            "Ports": {
+                "80/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "8080"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "8080"
+                    }
+                ]
+            },
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "ed134a18140063c5069292d8b217ba5e6d56ca98e38f1e4708b569edf6a9605b",
+                    "EndpointID": "1a6ad054e62c3d2366b6dab4b514ed7996ee8fea240f2e17fc7412aa6177f963",
+                    "Gateway": "192.168.215.1",
+                    "IPAddress": "192.168.215.2",
+                    "MacAddress": "de:83:08:05:f4:42",
+                    "IPPrefixLen": 24,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:c2da67acfd946aabb0de413d27b50807f8188022aaa458ef37fec99e0161265a",
+            "size": 1997,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]
+```
+### 11.2 컨테이너 삭제 전/후로 데이터를 확인하여 데이터 유지됨을 증명
+### Docker volume의 주 사용목적은 컨테이너를 삭제해도 서비스에서 사용하고 보존해야할 데이터가 있는경우
+    DB데이터 저장, 사용자가 업로드한 파일저장자, 여러컨테이너가 같은 데이터를 공유애하할때 volume데이터는 남아있음.
 
 ## 12. Git설정 및 Github연동
 ### 12.1 Git 사용자 정보/기본 브랜치 설정완료 git config --list결과 기록
