@@ -1348,13 +1348,36 @@ thinkover20221658@c4r4s1 my-workspace %
 ```bash
 git init
 ```
+```bash
+thinkover20221658@c4r4s1 my-workspace % git init
+/Users/thinkover20221658/Mission/my-workspace/.git/ 안의 기존 깃 저장소를 다시 초기화했습니다
+```
 #### 폴더 안의 모든 파일을 장바구니(Staging Area)에 담기
 ```bash
 git add .
 ```
+```bash
+thinkover20221658@c4r4s1 my-workspace % git add .
+thinkover20221658@c4r4s1 my-workspace % git status
+현재 브랜치 main
+브랜치가 'origin/main'에 맞게 업데이트된 상태입니다.
+
+커밋할 변경 사항:
+  (use "git restore --staged <file>..." to unstage)
+	수정함:        README.md
+	새 파일:       image/image-3.png
+	새 파일:       image/image-4.png
+```
 #### "수정내용 커밋"이라는 메시지와 함께 내 컴퓨터에 저장
 ```bash
 git commit -m "수정내용 커밋"
+```
+```bash
+thinkover20221658@c4r4s1 my-workspace % git commit -m "수정내용커밋"
+[main 5d775c1] 수정내용커밋
+ 3 files changed, 151 insertions(+), 12 deletions(-)
+ create mode 100644 image/image-3.png
+ create mode 100644 image/image-4.png
 ```
 #### 내 컴퓨터와 GitHub 저장소를 연결
 ```bash
@@ -1363,6 +1386,12 @@ git remote add origin https://github.com/aha645/my-workspace.git
 #### Github의 내용을 먼저 가져오기
 ```bash
 git pull origin main
+```
+```bash
+thinkover20221658@c4r4s1 my-workspace % git pull origin main
+https://github.com/aha645/my-workspace URL에서
+ * branch            main       -> FETCH_HEAD
+이미 업데이트 상태입니다.
 ```
 #### 내컴퓨터의 main브랜치 내용을 origin(Github)의 main브랜치로 보냅니다
 ```bash
