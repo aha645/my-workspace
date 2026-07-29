@@ -1407,3 +1407,5 @@ To https://github.com/aha645/my-workspace.git
    ebaa471..83afff8  main -> main
 branch 'main' set up to track 'origin/main'.
 ```
+github사이트에서 확인
+![alt text](image/image-5.png)
