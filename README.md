@@ -177,7 +177,8 @@ Hello workstation mission
 ```bash
 mv sample.txt ../test2
 ls 
-ls ../test2
+cd ../test2
+ls
 ```
 
 실행 결과:
@@ -283,7 +284,7 @@ thinkover20221658@c4r1s6 test2 % ls -la sample.txt
 ```
 
 ### 5.2 디렉토리 권한 변경 실습
-
+일단 상위디렉토리로 이동해서 권한 상태확인
 ```bash
 cd ..
 ls -al
@@ -766,7 +767,7 @@ HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost/ || exit 
 
 
 
-### 커스텀 포인트
+#### 커스텀 포인트
 
 | 항목 | 목적 |
 |---|---|
@@ -774,10 +775,7 @@ HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost/ || exit 
 | `COPY app/` | 내가 만든 정적 웹 페이지를 컨테이너에 포함 |
 | `EXPOSE 80` | 컨테이너가 80번 포트를 사용함을 명시 |
 | `HEALTHCHECK` | 컨테이너 내부 웹 서버 상태 확인 |
-
-
-### 9.2 컨테이너 실행
-### 이미지 빌드
+#### 이미지 빌드
 docker build : Docker이미지를 빌드하는 명령
 -t 이미지이름:태그 이미지이름:workstation-web, 태그:1.0 태그를 생략하면 기본적으로 latest가 붙어요
 . 은 빌드 컨텍스트 경로입니다. 현재디렉토리에있는 Dockerfile을 사용하고 현재디렉토리에있는 파일들을 빌드에 사용하라. 그러므로 현재 디렉토리 구조는 아래와 같아요
@@ -837,7 +835,7 @@ ubuntu:latest         3131b4cc82a7        159MB         45.3MB    U
 workstation-web:1.0   27b49d0cc512       93.9MB         26.1MB   
 ```
 
-
+### 9.2 컨테이너 실행
 ### 컨테이너 실행
 -d container를 백그라운드에서 실행시키는 옵션(-d: detached mode)
 EXPOSE 80 만으로 브라우저에서 바로접속할수없습니다 실행할때 -p 옵션으로 연결해야합니다.
@@ -875,7 +873,7 @@ thinkover20221658@c4r1s6 my-workspace % curl http://localhost:8080
 </body>
 </html>
 ```
-
+![alt text](image/image-3.png)
 ## 11. Docker 볼륨 영속성 검증
 ### 11.1 Docker 볼륨 생성 및 컨테이너에 연결
 #### 볼륨 생성 및 확인
@@ -1223,9 +1221,150 @@ thinkover20221658@c4r1s6 my-workspace % docker inspect ws-web
 ]
 ```
 ### 11.2 컨테이너 삭제 전/후로 데이터를 확인하여 데이터 유지됨을 증명
-### Docker volume의 주 사용목적은 컨테이너를 삭제해도 서비스에서 사용하고 보존해야할 데이터가 있는경우
-    DB데이터 저장, 사용자가 업로드한 파일저장자, 여러컨테이너가 같은 데이터를 공유애하할때 volume데이터는 남아있음.
+#### 실행되고있는 ws-web 컨테이너에 접근해서 docker volume이 연결된 /usr/share/nginx/html/ 폴더의 index.html 내용을 수정한다
+실행되고있던 컨테이너에 별도의 sh 프로세서를 실행시키면서 접근함
+```bash
+thinkover20221658@c4r4s1 my-workspace % docker exec -it ws-web sh
+```
+ws-web-volume 이 맵핑된 폴더(/usr/share/nginx/html/)로 이동하여 index.html 이 존재하는지 확인함
+```bash
+/ # cd /usr/share/nginx/html/
+/usr/share/nginx/html # ls -al
+total 8
+drwxr-xr-x    1 root     root            36 Jul 29 06:16 .
+drwxr-xr-x    1 root     root             8 Jul 15 23:31 ..
+-rw-r--r--    1 root     root           497 Jul 15 16:53 50x.html
+-rw-r--r--    1 root     root           231 Jul 29 05:47 index.html
+```
+index.html 의 내용을 수정
+```bash
+/usr/share/nginx/html # vi index.html 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Docker Workstation Mission</title>
+</head>
+<body>
+  <h1>Hello Docker!</h1>
+  <p>Dockerfile ...... ......... NGINX ... ................</p>
+</body>
+</html>
+```
+위의 내용을 아래의 내용으로 변경
+```bash
+/usr/share/nginx/html # vi index.html 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Docker Workstation Mission</title>
+</head>
+<body>
+  <h1>Hello Docker! Saved</h1>
+  <p>Dockerfile ...... ......... NGINX ... ................</p>
+</body>
+</html>
+```
+위에서 Hello Docker! 를 Hello Docker! Saved 로 변경 후 exit로 컨테이너를 빠저나옴
+```bash
+/usr/share/nginx/html # exit
+exit
+```
+빠저나온 후에 http://localhost:8080 에 접속해 보면 내용이 Saved로 변경된것을 확인할수있다.
+![alt text](image/image-4.png)
+#### 실행되고있는 ws-web 컨테이너를 중지시키고 ws-web 컨테이너를 삭제한다
+```bash
+thinkover20221658@c4r4s1 my-workspace % docker ps
+CONTAINER ID   IMAGE                 COMMAND                   CREATED          STATUS                    PORTS                                     NAMES
+dda3af27fc26   workstation-web:1.0   "/docker-entrypoint.…"   36 minutes ago   Up 36 minutes (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   ws-web
+thinkover20221658@c4r4s1 my-workspace % docker stop ws-web
+ws-web
+thinkover20221658@c4r4s1 my-workspace % docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+thinkover20221658@c4r4s1 my-workspace % 
+```
+ws-web 컨테이너 삭제
+```bash
+thinkover20221658@c4r4s1 my-workspace % docker rm ws-web
+ws-web
+thinkover20221658@c4r4s1 my-workspace % docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+```
+#### ws-web2 컨테이너를 workstation-web:1.0 이미지를 사용하여 새롭게 생성하면서 이전에 사용했던 ws-web-volume 을 새로운 컨테이너에 연결한다
+```bash
+thinkover20221658@c4r4s1 my-workspace % docker run -d --name ws-web2 -p 8080:80 -v ws-web-volume:/usr/share/nginx/html workstation-web:1.0
+2cf3a2f57bd2386dc501c55b123a4ea5d21e447ae0face921a04e0a7f8ec07c3
+```
+#### 실행되고있는 ws-web2 컨테이너에 접근해서 index.html 이 이전에 수정했던 내용으로 되어있는지 확인한다.
+```bash
+thinkover20221658@c4r4s1 my-workspace % docker exec -it ws-web2 sh
+/ # cat /usr/share/nginx/html/index.html 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Docker Workstation Mission</title>
+</head>
+<body>
+  <h1>Hello Docker! Saved</h1>
+  <p>Dockerfile 기반 커스텀 NGINX 웹 서버입니다.</p>
+</body>
+</html>
+```
+#### Docker volume의 주 사용목적은 컨테이너를 삭제해도 서비스에서 사용하고 보존해야할 데이터가 있는경우
+    DB데이터 저장, 사용자가 업로드한 파일저장, 여러컨테이너가 같은 데이터를 공유해야할때 volume데이터를 연결해서 사용함
 
 ## 12. Git설정 및 Github연동
 ### 12.1 Git 사용자 정보/기본 브랜치 설정완료 git config --list결과 기록
+#### Git 사용자 정보 설정
+```bash
+thinkover20221658@c4r4s1 my-workspace % git config --global user.name "aha645"
+thinkover20221658@c4r4s1 my-workspace % git config --global user.email "likylove@naver.com"
+```
+#### Git기본 브랜치를 main으로 설정하고 git config --list 결과 출력
+```bash
+thinkover20221658@c4r4s1 my-workspace % git config --global init.defaultBranch main
+thinkover20221658@c4r4s1 my-workspace % git config --list
+credential.helper=osxkeychain
+user.name=aha645
+user.email=likylove@naver.com
+init.defaultbranch=main
+core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+core.ignorecase=true
+core.precomposeunicode=true
+remote.origin.url=https://github.com/aha645/my-workspace.git
+remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+branch.main.remote=origin
+branch.main.merge=refs/heads/main
+branch.main.vscode-merge-base=origin/main
+thinkover20221658@c4r4s1 my-workspace % 
+```
 ### 12.2 Github로그인 및 저장소 연동
+#### 현재폴더를 git 저장소로 초기화
+```bash
+git init
+```
+#### 폴더 안의 모든 파일을 장바구니(Staging Area)에 담기
+```bash
+git add .
+```
+#### "수정내용 커밋"이라는 메시지와 함께 내 컴퓨터에 저장
+```bash
+git commit -m "수정내용 커밋"
+```
+#### 내 컴퓨터와 GitHub 저장소를 연결
+```bash
+git remote add origin https://github.com/aha645/my-workspace.git
+```
+#### Github의 내용을 먼저 가져오기
+```bash
+git pull origin main
+```
+#### 내컴퓨터의 main브랜치 내용을 origin(Github)의 main브랜치로 보냅니다
+```bash
+git push -u origin main
+```
