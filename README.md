@@ -1395,5 +1395,15 @@ https://github.com/aha645/my-workspace URL에서
 ```
 #### 내컴퓨터의 main브랜치 내용을 origin(Github)의 main브랜치로 보냅니다.
 ```bash
-git push -u origin main
+thinkover20221658@c4r4s1 my-workspace % git push -u origin main
+오브젝트 나열하는 중: 5, 완료.
+오브젝트 개수 세는 중: 100% (5/5), 완료.
+Delta compression using up to 6 threads
+오브젝트 압축하는 중: 100% (3/3), 완료.
+오브젝트 쓰는 중: 100% (3/3), 280 bytes | 280.00 KiB/s, 완료.
+Total 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
+To https://github.com/aha645/my-workspace.git
+   ebaa471..83afff8  main -> main
+branch 'main' set up to track 'origin/main'.
 ```
