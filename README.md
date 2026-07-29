@@ -1393,7 +1393,7 @@ https://github.com/aha645/my-workspace URL에서
  * branch            main       -> FETCH_HEAD
 이미 업데이트 상태입니다.
 ```
-#### 내컴퓨터의 main브랜치 내용을 origin(Github)의 main브랜치로 보냅니다
+#### 내컴퓨터의 main브랜치 내용을 origin(Github)의 main브랜치로 보냅니다.
 ```bash
 git push -u origin main
 ```
